@@ -1,0 +1,7 @@
+{
+  "files": ["Harbor Lights - Empty Pier.cho", "Signal - Beacon.txt"],
+  "input": "international",
+  "output": "original",
+  "transpose": 0,
+  "aliases": {"Harbour Lights":"Harbor Lights"}
+}

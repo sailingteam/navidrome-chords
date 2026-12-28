@@ -1,0 +1,20 @@
+services:
+  chords-viewer:
+    build:
+      context: .
+    image: navidrome-chords-viewer:0.1.0
+    restart: unless-stopped
+    environment:
+      NAVIDROME_PUBLIC_URL: "${CHORDS_NAVIDROME_URL:-}"
+      NAVIDROME_INTERNAL_URL: "${CHORDS_NAVIDROME_INTERNAL:-}"
+      CACHE_DIR: /cache
+    volumes:
+      - recognition:/cache
+    ports:
+      - "${CHORDS_BIND:-127.0.0.1}:${CHORDS_PORT:-47832}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  recognition:

@@ -1,0 +1,18 @@
+services:
+  chords-viewer:
+    environment:
+      ALIGNER_URL: http://aligner:8090
+    depends_on:
+      - aligner
+    networks: [default, alignment]
+  aligner:
+    build: ./alignment
+    restart: unless-stopped
+    networks: [alignment]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+networks:
+  alignment:
+    internal: true

@@ -1,0 +1,31 @@
+name: Build and verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix .tools/viewtest playwright-core@1.66.1 --no-audit --no-fund
+      - run: ./release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: navidrome-chords
+          path: dist/*
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.viewer.yaml up --build --wait
+      - run: curl -fsS http://127.0.0.1:47832/healthz
+      - run: docker run --rm -v "$PWD/viewer/cache.test.mjs:/app/cache.test.mjs:ro" navidrome-chords-viewer:0.1.0 node cache.test.mjs
+      - if: always()
+        run: docker compose -f compose.viewer.yaml down

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!viewer/
+viewer/**
+!viewer/serve.mjs
+!viewer/engine.js
+!viewer/cache.mjs
+!viewer/library.mjs
+!viewer/align.mjs
+!viewer/tv.mjs
+!viewer/analyze.mjs
+!viewer/index.html
+!viewer/style.css
+!viewer/app.js
+!viewer/connect.js

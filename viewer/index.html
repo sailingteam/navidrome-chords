@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navidrome Chords · Practice room</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i>♬</i> Navidrome <b>Chords</b></strong><small>Offline</small><span class="fill"></span>
+<button id="open">Open chart</button><input hidden type="file" id="file" accept=".cho,.pro,.chordpro,.txt">
+<button id="full" aria-label="Fullscreen" title="Fullscreen">⛶</button></header>
+<main>
+<section id="server">
+<div class="bar cacheControls"><label><input type="checkbox" id="autoAnalyze"> Auto-analyze playback</label><button id="clearCache">Clear browser cache</button></div>
+<div class="bar"><button id="settings">Connect</button><span id="status" role="status">Offline songbook</span>
+<button hidden id="follow">Follow playback</button><button hidden id="next">Next demo track →</button></div>
+<form hidden id="login">
+<span id="sharedNotice" hidden>Shared cache enabled. For the configured Navidrome server, this viewer sends your key to its own backend to verify access and analyze audio.</span>
+<input required id="endpoint" type="url" placeholder="https://your-server" aria-label="Server URL">
+<input required id="key" type="password" autocomplete="off" placeholder="API key" aria-label="API key">
+<button>Sign in</button></form>
+<form hidden id="search"><input required id="query" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists"><button>Search</button></form>
+<div id="results"></div></section>
+<details hidden id="jobs">
+ <summary>Library analysis · <span id="jobSummary"></span></summary>
+ <div id="jobContent">
+ <progress id="jobProgress" max="1" value="0"></progress>
+ <div id="jobCounts"></div><div id="jobCurrent"></div>
+ <p id="jobStats"></p>
+ <div class="bar"><button id="jobRun">Scan now</button><button id="jobStop">Stop after track</button></div>
+ <form id="jobSettings" class="bar">
+ <label><input id="jobEnabled" type="checkbox"> Automatic checks</label>
+ <label>Every <input id="jobMinutes" required type="number" min="1" max="10080"> min</label>
+ <label>From UTC <select id="jobStart"></select></label>
+ <label>Until UTC <select id="jobEnd"></select></label>
+ <button>Save schedule</button>
+ </form>
+ <p>Equal hours allow checks all day. Scan now ignores the window.</p>
+ <div id="jobNotice" role="status"></div>
+ </div>
+</details>
+<section class="hero">
+<img hidden id="cover" alt="Album artwork">
+<svg viewBox="0 0 160 160" width="132" role="img" aria-label="Illustrated sunset over a wooden pier">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#524175"/><stop offset=".55" stop-color="#ff9168"/><stop offset="1" stop-color="#ffd294"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H160V160H0Z"/><circle cx="99" cy="73" r="28" fill="#ffe5a4"/>
+<path fill="#473955" d="M0 50L38 70 55 68 96 91 160 68V99H0"/>
+<path fill="#212d49" d="M0 72L57 91 160 82V160H0"/>
+<path stroke="#f39272" stroke-width="2" d="M76 93h40m-25 5h30m-51 5h39m-9 6h28m-60 5h45m-22 5h19"/>
+<path fill="#101729" d="M60 99H76L120 160H3Z"/>
+<path stroke="#101729" stroke-width="5" d="M45 123V92m46 30V92M21 148v-42m89 42v-42"/>
+<path stroke="#463344" stroke-width="2" d="M23 145h83m-73-12h67m-57-10h50m-41-9h32m-27-7h22"/>
+<path fill="none" stroke="#242037" stroke-width="2" d="M27 32q6 0 9 5q3-5 9-5m2-9q4 0 7 4q2-4 6-4"/></svg>
+<div><label>Songbook <select id="songs" aria-label="Sample song"><option>Empty Pier</option><option>Beacon</option></select></label>
+<h1 id="title"></h1><div id="artist"></div></div>
+</section>
+<section class="tools">
+<div>Transpose <button id="down" aria-label="Transpose down">−</button><b id="shift"></b><button id="up" aria-label="Transpose up">+</button></div>
+<label>Capo <select id="capo"></select></label>
+<label>Notation <select id="notation"><option>B</option><option>H</option></select></label>
+<div>Size <button id="less" aria-label="Smaller text">−</button><span id="size"></span><button id="more" aria-label="Larger text">+</button></div>
+<button id="reset">Reset</button></section>
+<div class="practice">
+<button id="smart">Smart capo</button><button id="save">☆ Save arrangement</button>
+<button id="book">My songbook</button><button id="stage">Performance mode</button>
+</div>
+<div id="message" role="status"></div>
+<section hidden id="library"></section>
+<div id="stagebar"><b id="stageTitle"></b><button id="exitStage">Exit performance</button></div>
+<section id="alignment" hidden>
+<div id="tvControls" hidden><label>TV lyrics
+<select id="tvMode"><option value="inline">Inline chords</option><option value="above">Chords above</option><option value="off">Restore original</option></select></label>
+<button id="tvSave">Apply for all players</button><span role="status" id="tvStatus"></span></div>
+<div class="bar"><strong>Lyric timing</strong><span id="timingStatus" role="status"></span><button id="swapChart" hidden>Original chart</button></div>
+<div class="bar" id="timingTools" hidden><label><input type="checkbox" id="followLine" checked> Follow line</label>
+<button id="earlier" aria-label="Move lyrics earlier">−0.5 s</button><span id="delay">0 s</span><button id="later" aria-label="Move lyrics later">+0.5 s</button>
+<span>≈ Lower confidence</span></div></section>
+<div class="layout"><article id="sheet"></article>
+<aside><h2>Chord shapes</h2><p id="hint"></p><div id="grid"></div><p>Low E to high E · × mute · ○ open</p></aside></div>
+</main>
+<footer>
+<section hidden id="analysis">
+<div id="certainty"></div>
+<div class="recognition"><button id="detect">Detect chords</button><span id="analysisInfo" role="status"></span><button hidden id="nowChord" title="Show chord shape"></button><button hidden id="timelineToggle">Hide timeline</button></div>
+<div hidden id="timeline"></div>
+</section>
+<button id="scroll">▶ Auto-scroll</button><label>Speed <input type="range" min="5" max="65" value="20" id="speed"></label>
+<span class="fill"></span><button id="attach">Open audio</button><input type="file" accept="audio/*" hidden id="audiofile"><audio controls hidden></audio></footer>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form><div id="detail"></div></dialog>
+<script src="engine.js"></script><script src="app.js"></script><script src="connect.js"></script></html>

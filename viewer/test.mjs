@@ -1,0 +1,125 @@
+import {simulator} from './demo.mjs'
+import {createRequire} from 'node:module'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+const {chromium}=createRequire(import.meta.url)('../.tools/viewtest/node_modules/playwright-core')
+const server=simulator().listen(0,'127.0.0.1')
+await once(server,'listening')
+let browser
+try{
+ browser=await chromium.launch({channel:'msedge'})
+ const p=await browser.newPage({viewport:{width:375,height:800}})
+ p.setDefaultTimeout(4000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port
+ await p.goto(url)
+ await p.waitForSelector('#cover:visible')
+ assert.equal(await p.locator('.chord').first().textContent(),'D')
+ await p.click('#up')
+ await p.click('#smart')
+ await p.click('#message button')
+ assert.equal(await p.inputValue('#capo'),'1')
+ assert.equal(await p.locator('.chord').first().textContent(),'D')
+ await p.locator('.chord').first().click()
+ await p.click('#detail button')
+ const diagram=await p.locator('#grid svg').first().innerHTML()
+ await p.keyboard.press('Escape')
+ await p.click('#more')
+ await p.selectOption('#notation','H')
+ await p.click('#save')
+ await p.reload()
+ await p.waitForSelector('#cover:visible')
+ assert.equal(await p.inputValue('#notation'),'H')
+ assert.equal(await p.textContent('#size'),'22')
+ await p.click('#book')
+ await p.click('.saved button:first-child')
+ assert.equal(await p.inputValue('#capo'),'1')
+ assert.equal(await p.locator('#grid svg').first().innerHTML(),diagram)
+ await p.click('#stage')
+ await p.keyboard.press('PageDown')
+ assert.ok(await p.evaluate(()=>scrollY>0))
+ await p.keyboard.press('ArrowLeft')
+ await p.click('#exitStage')
+ await p.click('#follow')
+ await p.waitForSelector('#cover:visible')
+ await p.click('#next')
+ await p.waitForSelector('#sheet :text-is("G/H")')
+ await p.fill('#query','zuti')
+ await p.click('#search button')
+ await p.click('#results button')
+ await p.waitForSelector('#sheet :text("No chart")')
+ await p.click('#follow')
+ await p.waitForSelector('#title:text("Beacon")')
+ const advance=()=>fetch(url+'/demo/next',{method:'POST',body:'apiKey=demo'})
+ await advance()
+ await p.waitForSelector('#title:text("Tiha luka")',{timeout:7500})
+ await p.click('#next')
+ await p.waitForSelector('#title:text("Nothing playing")')
+ assert.equal(await p.evaluate(()=>document.body.scrollWidth),375)
+ await p.click('#settings')
+ await p.click('#settings')
+ await p.fill('#key','bad')
+ await p.click('#login button')
+ await p.waitForSelector('#status:text("Sign-in failed")')
+ assert.deepEqual(errors,[])
+ await p.goto(new URL('../Navidrome-Chords.html',import.meta.url).href)
+ const trials=await p.evaluate(()=>{
+  const failures=[]
+  for(let root=0;root<12;root++)for(const third of [3,4]){
+   const samples=Float32Array.from({length:4000},(_,i)=>
+    [0,third,7].reduce((a,n)=>a+.2*Math.sin(2*Math.PI*130.81278*2**((root+n)/12)*i/4000),0))
+   const expected=notes[root]+(third===3?'m':'')
+   if(recognize(samples,4000,()=>{})[0].chord!==expected)failures.push(expected)
+  }
+  return failures
+ })
+ assert.deepEqual(trials,[])
+ const extensions=await p.evaluate(()=>[
+  [0,4,7,10],[0,4,7,11],[0,3,7,10],[0,2,7],[0,5,7],[-8,0,7]
+ ].map(intervals=>{
+  const samples=Float32Array.from({length:4000},(_,i)=>
+   intervals.reduce((a,n)=>a+.2*Math.sin(2*Math.PI*130.81278*2**(n/12)*i/4000),0))
+  return recognize(samples,4000,()=>{})[0].chord
+ }))
+ assert.deepEqual(extensions,['C7','Cmaj7','Cm7','Csus2','Csus4','C/E'])
+ // One isolated diagnostic A minor triad followed by silence, in memory.
+ const wav=Buffer.alloc(44+64000)
+ wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8)
+ wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22)
+ wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28)
+ wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34)
+ wav.write('data',36);wav.writeUInt32LE(64000,40)
+ for(let i=0;i<16000;i++)wav.writeInt16LE(Math.round([220,261.626,329.628].reduce((a,f)=>a+6000*Math.sin(2*Math.PI*f*i/16000),0)),44+i*2)
+ await p.setInputFiles('#audiofile',{name:'test.wav',mimeType:'audio/wav',buffer:wav})
+ await p.waitForFunction(()=>document.querySelector('audio').duration===2)
+ await p.click('#detect')
+ await p.waitForSelector('#nowChord:text-is("Am")')
+ await p.locator('#timeline button').last().click()
+ assert.equal(await p.textContent('#nowChord'),'—')
+ assert.equal(await p.evaluate(()=>document.querySelector('audio').currentTime),1)
+ let streams=0
+ await p.route('**/rest/stream',route=>{
+  streams++
+  return route.fulfill({status:200,contentType:'audio/wav',headers:{'Access-Control-Allow-Origin':'*'},body:wav})
+ })
+ const remote=()=>p.evaluate(url=>followRecognition({url,key:'test',song:{id:'cached',title:'Test',duration:2,state:'paused',positionMs:1200}}),url)
+ await remote()
+ await p.waitForSelector('#analysisInfo:text("Estimated")')
+ assert.equal(await p.textContent('#nowChord'),'—')
+ await p.reload()
+ await remote()
+ await p.waitForSelector('#analysisInfo:text("Cached")')
+ assert.equal(streams,1)
+ await p.uncheck('#autoAnalyze')
+ assert.equal(await p.isVisible('#analysis'),false)
+ p.once('dialog',d=>d.accept())
+ await p.click('#clearCache')
+ await p.waitForSelector('#message:text("cleared")')
+ await p.check('#autoAnalyze')
+ await p.waitForSelector('#analysisInfo:text("Estimated")')
+ assert.equal(streams,2)
+ assert.deepEqual(errors,[])
+ console.log('24 synthetic triads, WAV decoding, silence and seeking passed')
+ console.log('Demo integration passed')
+}finally{await browser?.close();server.close()}

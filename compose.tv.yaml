@@ -1,0 +1,10 @@
+services:
+  chords-viewer:
+    environment:
+      TV_DIR: /exports
+    volumes:
+      - type: bind
+        source: ${CHORDS_TV_DIR:-./.lab/storage/tv}
+        target: /exports
+        bind:
+          create_host_path: false

@@ -1,0 +1,14 @@
+# Merge with your existing Compose file. Match its service name.
+# Assumes the default /data and plugin folder and a writable /data volume.
+services:
+  navidrome:
+    environment:
+      ND_PLUGINS_ENABLED: "true"
+      ND_LYRICSPRIORITY: "chords,.ttml,.yaml,.yml,.elrc,.lrc,.srt,.txt,embedded"
+    volumes:
+      - type: bind
+        source: ./chords.ndp
+        target: /data/plugins/chords.ndp
+        read_only: true
+        bind:
+          create_host_path: false

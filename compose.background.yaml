@@ -1,0 +1,9 @@
+services:
+  chords-viewer:
+    environment:
+      LIBRARY_KEY_FILE: /run/secrets/library_key
+    secrets:
+      - library_key
+secrets:
+  library_key:
+    file: ${CHORDS_LIBRARY_KEY_FILE:-./.lab/library.key}

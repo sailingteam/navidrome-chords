@@ -1,0 +1,8 @@
+{
+  "name": "Navidrome Chords",
+  "author": "Navidrome Chords contributors",
+  "version": "0.1.0",
+  "permissions": {
+    "storage": {"reason": "Read local guitar charts and settings from private plugin storage"}
+  }
+}
