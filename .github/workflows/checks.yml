@@ -15,6 +15,13 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --prefix .tools/viewtest playwright-core@1.66.1 --no-audit --no-fund
+      - name: Install pinned WABT tools
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/WebAssembly/wabt/releases/download/1.0.37/wabt-1.0.37-windows.tar.gz -OutFile wabt.tar.gz
+          if ((Get-FileHash wabt.tar.gz).Hash -ne '498207e092690596ae7014b9e4ee65dc263c69c1fd97f1d6783d614ec37786a7') { throw 'WABT checksum mismatch' }
+          tar -xf wabt.tar.gz
+          "$PWD/wabt-1.0.37/bin" >> $env:GITHUB_PATH
       - run: ./release.ps1
       - uses: actions/upload-artifact@v4
         with:
@@ -26,6 +33,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose -f compose.viewer.yaml up --build --wait
       - run: curl -fsS http://127.0.0.1:47832/healthz
-      - run: docker run --rm -v "$PWD/viewer/cache.test.mjs:/app/cache.test.mjs:ro" navidrome-chords-viewer:0.1.0 node cache.test.mjs
+      - run: docker run --rm -v "$PWD/viewer/cache.test.mjs:/app/cache.test.mjs:ro" navidrome-chords-viewer:0.1.1 node cache.test.mjs
       - if: always()
         run: docker compose -f compose.viewer.yaml down

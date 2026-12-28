@@ -2,7 +2,7 @@ services:
   chords-viewer:
     build:
       context: .
-    image: navidrome-chords-viewer:0.1.0
+    image: navidrome-chords-viewer:0.1.1
     restart: unless-stopped
     environment:
       NAVIDROME_PUBLIC_URL: "${CHORDS_NAVIDROME_URL:-}"

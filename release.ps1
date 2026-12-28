@@ -15,7 +15,7 @@ try {
         'viewer/index.html','viewer/style.css','viewer/app.js','viewer/connect.js','viewer/serve.mjs','viewer/demo.mjs',
         'viewer/engine.js','viewer/cache.mjs','viewer/analyze.mjs','viewer/library.mjs','compose.background.yaml',
         'viewer/align.mjs','compose.alignment.yaml','alignment/Dockerfile','alignment/server.mjs',
-        'viewer/tv.mjs','compose.tv.yaml'
+        'viewer/tv.mjs','compose.tv.yaml','worker/pc.mjs','worker/home.py','worker/README.md'
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $stream = [IO.File]::Create((Join-Path $PWD "dist/$zip"))
     try {

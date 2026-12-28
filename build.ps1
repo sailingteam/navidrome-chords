@@ -13,6 +13,9 @@ try {
     $env:GOARCH = 'wasm'
     go build -trimpath -buildvcs=false -buildmode=c-shared -o plugin.wasm .
     if ($LASTEXITCODE) { throw 'Build failed' }
+    node compat/portable.mjs plugin.wasm portable.tmp
+    if ($LASTEXITCODE) { throw 'Portable conversion failed' }
+    Move-Item -Force portable.tmp plugin.wasm
     node smoke.mjs
     if ($LASTEXITCODE) { throw 'Smoke test failed' }
     Compress-Archive -Path manifest.json,plugin.wasm -DestinationPath chords.zip -Force

@@ -1,5 +1,7 @@
 # Navidrome Chords
 
+**v0.1.1** builds portable WebAssembly for older CPUs and adds an optional [PC playback worker](worker/README.md). Chord charts remain on the server after the PC disconnects.
+
 **TV lyrics** lets the library manager export a synchronized inline or chords-above arrangement for an individual track. See [TV setup and limitations](DEPLOY.md#tv-lyrics). The companion viewer retains its original chart switch.
 
 An experimental guitar companion for Navidrome. Read local chord charts, try alternate fingerings, transpose for a capo and estimate basic chords from recordings on your device. The viewer runs independently of the server plugin.
@@ -85,6 +87,6 @@ Matching ignores case, punctuation and spaces, folds č/ć/š/ž/đ and translit
 
 ## Development
 
-Install Go 1.26 and Node.js 24. Run `./build.ps1` in PowerShell to test, build the WASI reactor, run a simulated Extism request and package chords.ndp. For a local toolchain prepend the Go bin directory to PATH. The plugin implements the Extism host imports directly. The smoke test does not simulate Navidrome's parsing or client layout.
+Install Go 1.26 and Node.js 24. Install native WABT 1.0.37 with wasm2wat and wat2wasm on PATH. Run `./build.ps1` in PowerShell to test, build the WASI reactor, run a simulated Extism request and package chords.ndp. For a local toolchain prepend the Go bin directory to PATH. The plugin implements the Extism host imports directly. The smoke test does not simulate Navidrome's parsing or client layout.
 
 New providers implement Provider.Lookup and are passed to resolve in priority order. Only Local is enabled. No charts are bundled in the archive.

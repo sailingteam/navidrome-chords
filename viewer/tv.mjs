@@ -4,7 +4,7 @@ import {join} from 'node:path'
 
 const pad=(x,n=2)=>String(x).padStart(n,'0')
 const timestamp=ms=>pad(Math.floor(ms/3600000))+':'+pad(Math.floor(ms/60000)%60)+':'+pad(Math.floor(ms/1000)%60)+','+pad(ms%1000,3)
-function srt(lines){
+export function srt(lines){
  return lines.map(({start,end,value},i)=>{
   const stop=Math.max(start+1,Math.min(end,lines[i+1]?.start??Infinity))
   return (i+1)+'\n'+timestamp(start)+' --> '+timestamp(stop)+'\n'+value
